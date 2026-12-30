@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fbf8ed">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src https://script.google.com https://*.googleusercontent.com; base-uri 'none'; form-action 'none'; style-src 'unsafe-inline'; script-src 'self'">
+<title>Office Dashboard</title>
+<style>
+*{box-sizing:border-box}html{--page:#fbf8ed;--ink:#272522;--gold:#ffbb1c;color-scheme:light}
+html[data-appearance=dark]{--page:#201815;--ink:#fff6e5;--gold:#ffbf39;color-scheme:dark}
+html[data-appearance=light]{color-scheme:only light}
+.edge{position:fixed;left:0;right:0;z-index:2;pointer-events:none;background-color:var(--page)}
+.edge.top{top:0;height:env(safe-area-inset-top,0px)}
+.edge.bottom{bottom:0;height:env(safe-area-inset-bottom,0px)}
+html,body{background:var(--page);min-height:100%;overscroll-behavior:none}
+body{margin:0;color:var(--ink);font:15px system-ui,sans-serif}#status{position:fixed;top:40%;left:10%;right:10%;text-align:center}iframe{position:fixed;display:block;top:env(safe-area-inset-top,0px);left:env(safe-area-inset-left,0px);
+width:calc(100% - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px));
+height:calc(100% - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
+height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
+border:0;background:var(--page)}
+body{overflow:hidden}body.ready #status{display:none}body.blocked iframe{visibility:hidden}
+.seal46{display:grid;place-items:center;width:52px;height:52px;margin:0 auto 18px;background:var(--gold,#ffbb1c);border-radius:50%;box-shadow:inset 0 1px #fff9e76b,0 2px #b67d17,0 5px 12px #3423191c}
+.seal46 svg{width:100%;height:100%;stroke:#372735;fill:none;stroke-width:1.3;stroke-linecap:round}
+.signaltrack{opacity:.45}.signaltravel{stroke:#342339;stroke-width:3;stroke-dasharray:16 84;animation:orbit13 8s linear infinite}.signalcore{fill:#7041a1;stroke:none}.signalhalo{stroke:#694699;opacity:.46;transform-origin:24px 24px;animation:breathe13 4s ease-in-out infinite}
+@keyframes orbit13{to{stroke-dashoffset:-100}}@keyframes breathe13{50%{transform:scale(.65);opacity:.16}}
+@media(prefers-reduced-motion:reduce){.signaltravel,.signalhalo{animation:none!important}}
+body.ready .loading45,body.blocked .loading45{display:none}
+body:not(.ready) iframe{opacity:0}
+body.ready iframe{opacity:1}
+.loading45{position:fixed;inset:0;inset:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;text-align:center;font:14px system-ui,sans-serif}
+.loading45 strong,#box header{font:580 23px/1.3 system-ui,sans-serif;letter-spacing:-.9px}
+.loading45 small,#box header small{font:500 11px system-ui;letter-spacing:0;opacity:.72;white-space:nowrap}
+.loading45 .status45{opacity:.72;margin-top:9px;font-size:13px}
+.loading45 .track45{margin-top:20px;width:120px;height:2px;background:#966cc02e;border-radius:8px;overflow:hidden}
+.track45:before{display:block;content:"";height:100%;width:50%;background:#9472be}
+@keyframes scan45{from{transform:translateX(-105%)}to{transform:translateX(207%)}}
+@media(prefers-reduced-motion:no-preference){.track45:before{animation:scan45 1.8s ease-in-out infinite}}
+</style>
+</head>
+<body>
+<div aria-hidden="true" class="edge top"></div><div aria-hidden="true" class="edge bottom"></div>
+<div class="loading45" id="startup" role="status"><span class="signalmark seal46" aria-hidden="true"><svg viewBox="0 0 48 48"><path class="signaltrack" d="M8 27C8 10 27 5 37 16S39 39 24 39 5 27 15 17 37 13 37 27"/><path class="signaltravel" d="M8 27C8 10 27 5 37 16S39 39 24 39 5 27 15 17 37 13 37 27" pathLength="100"/><circle class="signalcore" cx="24" cy="24" r="3"/><circle class="signalhalo" cx="24" cy="24" r="8"/></svg></span><strong>Office Dashboard <small>by aD</small></strong><span class="status45">Connecting to your office…</span><div class="track45" aria-hidden="true"></div></div>
+<p role="status" id="status" hidden></p>
+<script src="./site.js?v=44"></script>
+</body>
+</html>

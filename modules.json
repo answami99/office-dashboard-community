@@ -1,0 +1,39 @@
+{
+  "Code.gs": [
+    "Code.gs",
+    "OfficeGPT.gs",
+    "Attendance.gs",
+    "Dispatch.gs",
+    "Emitra.gs",
+    "Tasks.gs",
+    "Access.gs",
+    "VC.gs",
+    "Setup.gs",
+    "Connections.gs"
+  ],
+  "Index.html": [
+    "Layout.html",
+    "DOMPurify.html",
+    "Squire.html",
+    "Workspace.html",
+    "Tools.js",
+    "Calendar.js",
+    "Meetings.js",
+    "Dashboard.js",
+    "Tasks.js",
+    "Host.js",
+    "Emitra.js",
+    "Editor.js",
+    "OfficeGPT.js",
+    "Attendance.js",
+    "Connections.js",
+    "Dispatch.js",
+    "Export.js",
+    "Paste.js",
+    "Tables.js",
+    "Start.html"
+  ],
+  "Entry.html": [
+    "Entry.html"
+  ]
+}

@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Office Dashboard</title>
+<style id="entryStyle">
+:root{--cream:#fbf8ed;--surface:#fffdf6;--band:#eee9d7;--stroke:#dfdac9;--text:#272522;--quiet:#655f56;--violet:#694699;--lav:#eae1f6;--gold:#ffbb1c;--grape:#8866b7;--danger:#a53425;--hot:#ffebdc;--note:#865300;--butter:#fff1c6;--solid:#2c2926;--onSolid:#fffcf4;--shadow:rgba(51,34,21,.1);color-scheme:light}
+:root[data-appearance=dark]{--cream:#201815;--surface:#302520;--band:#3b2e27;--stroke:#58463b;--text:#fff6e5;--quiet:#cfbdac;--violet:#dabafa;--lav:#4c3758;--gold:#ffbf39;--grape:#8864b2;--danger:#ffab95;--hot:#552e24;--note:#ffd887;--butter:#594119;--solid:#ffc34a;--onSolid:#251b14;--shadow:rgba(8,4,2,.3);color-scheme:dark}
+
+.seal46{display:grid;place-items:center;width:52px;height:52px;margin:0 auto 18px;background:var(--gold,#ffbb1c);border-radius:50%;box-shadow:inset 0 1px #fff9e76b,0 2px #b67d17,0 5px 12px #3423191c}
+.seal46 svg{width:100%;height:100%;stroke:#372735;fill:none;stroke-width:1.3;stroke-linecap:round}
+.signaltrack{opacity:.45}.signaltravel{stroke:#342339;stroke-width:3;stroke-dasharray:16 84;animation:orbit13 8s linear infinite}.signalcore{fill:#7041a1;stroke:none}.signalhalo{stroke:#694699;opacity:.46;transform-origin:24px 24px;animation:breathe13 4s ease-in-out infinite}
+@keyframes orbit13{to{stroke-dashoffset:-100}}@keyframes breathe13{50%{transform:scale(.65);opacity:.16}}
+@media(prefers-reduced-motion:reduce){.signaltravel,.signalhalo{animation:none!important}}
+.loading45{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;text-align:center;font:14px system-ui,sans-serif}
+.loading45 strong,#box header{font:580 23px/1.3 system-ui,sans-serif;letter-spacing:-.9px}
+.loading45 small,#box header small{font:500 11px system-ui;letter-spacing:0;opacity:.72;white-space:nowrap}
+.loading45 .status45{opacity:.72;margin-top:9px;font-size:13px}
+.loading45 .track45{margin-top:20px;width:120px;height:2px;background:#966cc02e;border-radius:8px;overflow:hidden}
+.track45:before{display:block;content:"";height:100%;width:50%;background:#9472be}
+@keyframes scan45{from{transform:translateX(-105%)}to{transform:translateX(207%)}}
+@media(prefers-reduced-motion:no-preference){.track45:before{animation:scan45 1.8s ease-in-out infinite}}
+*{box-sizing:border-box}
+body{margin:0;color:var(--text);background:var(--cream);font:15px/1.5 system-ui,sans-serif}
+#gate{position:relative;isolation:isolate;display:grid;place-items:center;min-height:100vh;min-height:100dvh;padding:24px 16px;overflow:hidden}
+#gate [hidden]{display:none!important}
+#gate:before,#gate:after{content:"";position:absolute;pointer-events:none;z-index:-1;border:1px solid var(--orbit);border-radius:50%;width:62vmax;aspect-ratio:1;box-shadow:0 0 0 24px var(--cream),0 0 0 25px var(--orbit),0 0 0 58px var(--cream),0 0 0 59px var(--orbit);opacity:.48}
+#gate:before{--orbit:#edaa234f;top:-36vmax;right:-23vmax}
+#gate:after{--orbit:#9666ba3b;bottom:-39vmax;left:-24vmax}
+#box{--edge:#fffdf3;position:relative;width:min(100%,424px);min-width:0;padding:34px 35px 36px;border-radius:29px;background:linear-gradient(150deg,var(--surface) 65%,color-mix(in srgb,var(--surface),var(--band) 60%));border:1px solid var(--stroke);box-shadow:inset 0 1px var(--edge),0 3px 0 var(--band),0 5px 0 var(--stroke),0 16px 24px -11px var(--shadow),0 36px 70px -15px var(--shadow)}
+[data-appearance=dark] #box{--edge:#ffffff16}
+#box header{text-align:center;margin:0 0 28px}
+#gate h1{font-size:22px;line-height:1.25;margin:0 0 7px;letter-spacing:-.85px}
+#gate p{color:var(--quiet);margin:0 0 21px;font-size:14px}
+#gate label{font-size:13px;font-weight:600}
+.key45{position:relative;margin:7px 0 17px}
+.key45 svg{width:19px;height:19px;position:absolute;top:16px;left:16px;color:var(--violet);pointer-events:none}
+#access{display:block;width:100%;height:51px;font:16px system-ui;padding:12px 12px 12px 45px;background:var(--cream);border:1px solid var(--stroke);border-radius:13px;color:var(--text);box-shadow:inset 0 2px 5px var(--shadow)}
+#access:focus{outline:2px solid var(--violet);outline-offset:1px;box-shadow:0 0 0 6px var(--lav)}
+#gate button{cursor:pointer;border:0;font:600 15px system-ui}
+#gate button:focus-visible{outline:2px solid var(--violet);outline-offset:4px}
+#proceed{background:linear-gradient(150deg,#ffcf5f,#ffb91b);color:#302118;display:flex;align-items:center;justify-content:center;gap:13px;padding:14px;width:100%;min-height:50px;border-radius:13px;box-shadow:inset 0 1px 2px #fff1a8,0 3px #ce8615,0 8px 14px -5px #c077143d}
+#proceed:enabled:after{content:"→";font-size:20px;line-height:1}
+#proceed:disabled{cursor:progress}
+#issue{color:var(--danger);font-size:13px;overflow-wrap:anywhere}
+#issue:not(:empty){margin-top:16px}
+#gate #gateTheme31{position:absolute;right:18px;top:18px;background:var(--lav);color:var(--violet);font-size:12px;font-weight:550;padding:9px 12px;border-radius:20px}
+@keyframes open45{from{opacity:0;transform:perspective(950px) translateY(14px) rotateX(-6deg) scale(.975)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:no-preference){
+ #box{animation:open45 .45s cubic-bezier(.18,.8,.22,1)}
+ .key45:focus-within svg{transform:rotate(-24deg)}
+ #proceed:enabled:hover{transform:translateY(-2px)}
+ #proceed:enabled:hover:after{transform:translateX(4px)}
+ #proceed:enabled:active{transform:translateY(2px);box-shadow:0 1px #ce8615}
+ #gateTheme31:hover{transform:translateY(-2px)}
+}
+@media(max-width:480px){#box{padding:28px 22px}#box header{font-size:22px}#gate #gateTheme31{right:12px;top:13px;padding:9px}}
+@media(max-height:580px){#gate{padding-block:12px}#box{padding-block:18px}#box header{font-size:20px;text-align:left;margin:6px 0 20px}#box header .seal46{display:none}}
+</style></head><body>
+<main id="gate"><div class="loading45" id="checking" role="status"><span class="signalmark seal46" aria-hidden="true"><svg viewBox="0 0 48 48"><path class="signaltrack" d="M8 27C8 10 27 5 37 16S39 39 24 39 5 27 15 17 37 13 37 27"/><path class="signaltravel" d="M8 27C8 10 27 5 37 16S39 39 24 39 5 27 15 17 37 13 37 27" pathLength="100"/><circle class="signalcore" cx="24" cy="24" r="3"/><circle class="signalhalo" cx="24" cy="24" r="8"/></svg></span><strong>Office Dashboard <small>by aD</small></strong><span class="status45">Opening workspace…</span><div class="track45" aria-hidden="true"></div></div><section id="box" hidden><header><span class="signalmark seal46" aria-hidden="true"><svg viewBox="0 0 48 48"><path class="signaltrack" d="M8 27C8 10 27 5 37 16S39 39 24 39 5 27 15 17 37 13 37 27"/><path class="signaltravel" d="M8 27C8 10 27 5 37 16S39 39 24 39 5 27 15 17 37 13 37 27" pathLength="100"/><circle class="signalcore" cx="24" cy="24" r="3"/><circle class="signalhalo" cx="24" cy="24" r="8"/></svg></span><strong>Office Dashboard <small>by aD</small></strong></header><form id="enter" hidden><h1>Activate this browser</h1>
+<p>Use your personal dashboard key. Only continue on a browser you trust.</p>
+<label for="access">Dashboard key</label><div class="key45"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a6 6 0 1 1 3 3l-2 2H8v3H3v-4z"/><circle cx="16" cy="8" r="1"/></svg><input id="access" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" required></div>
+<button id="proceed">Activate browser</button></form>
+<div id="issue" role="alert"></div><button id="gateTheme31" type="button">Dark mode</button></section></main>
+<script>
+(()=>{
+ const framed=EMBED20,origin='SITE27',slot='SLOT27';
+ try{document.documentElement.dataset.appearance=localStorage.getItem(slot+'-appearance')==='dark'?'dark':'light'}catch{}
+ let scope=document,resume; const by=id=>scope.getElementById(id),wait=by('checking'),form=by('enter'),issue=by('issue');
+ const request=(op,args,token,again=true)=>new Promise((resolve,reject)=>google.script.run.withFailureHandler(()=>reject(Error('Connection failed. Reload to try again.'))).withSuccessHandler(r=>again&&r.retry&&op==='activate'?(by('proceed').textContent='Waiting for another update…',resolve(request(op,args,token,false))):r.error?reject(Error(r.error)):resolve(r.value)).api(op,args,token));
+ const switcher=by('gateTheme31');
+ function modeLabel(){by('gate').dataset.appearance=document.documentElement.dataset.appearance;switcher.textContent=document.documentElement.dataset.appearance==='dark'?'Light mode':'Dark mode'}
+ let restoreGate=true;
+ function reportMode(restore){
+  if(framed)window.top.postMessage({type:'office-theme-42',mode:document.documentElement.dataset.appearance||'light',restore},origin)
+ }
+ function savedMode(e){
+  if(!restoreGate||e.source!==window.top||e.origin!==origin||e.data?.type!=='office-saved-theme-42'||!['dark','light'].includes(e.data.mode))return;
+  restoreGate=false;
+  document.documentElement.dataset.appearance=e.data.mode;
+  modeLabel()
+ }
+ if(framed)window.addEventListener('message',savedMode);
+ modeLabel();
+ switcher.onclick=()=>{
+  const next=document.documentElement.dataset.appearance==='dark'?'light':'dark';
+  document.documentElement.dataset.appearance=next;
+  try{localStorage.setItem(slot+'-appearance',next)}catch{}
+  restoreGate=false;
+  reportMode(false);
+  modeLabel()
+ };
+ function show(text=''){by('box').hidden=false;form.hidden=false;wait.hidden=true;by('proceed').disabled=false;issue.textContent=text}
+ function mount(html){
+  window.removeEventListener('message',savedMode);
+  if(typeof html!=='string'||!html.includes('<main id="main"'))throw Error('Workspace unavailable. Reload and try again.');
+  const doc=new DOMParser().parseFromString(html,'text/html'),scripts=Array.from(doc.body.querySelectorAll('script'));
+  for(const el of scripts)el.remove();
+  for(const el of doc.head.querySelectorAll('style'))document.head.append(el);
+  const style=by('entryStyle'),gate=by('gate'),overlay=document.createElement('div');
+  style.remove();gate.replaceWith(...doc.body.childNodes);
+  scope=overlay.attachShadow({mode:'open'});
+  style.textContent=style.textContent.replaceAll(':root','#gate').replace('body{','#gate{');
+  scope.append(style,gate);
+  overlay.style.cssText='position:fixed;inset:0;z-index:2147483646;overflow:auto;overscroll-behavior:contain';
+  overlay.addEventListener('keydown',e=>e.stopPropagation());
+  window.officeSession29.signIn=(message,start)=>{
+   resume=async token=>{await start(token);if(!form.hidden)return;overlay.remove()};
+   by('access').value='';modeLabel();show(message);document.body.append(overlay);
+  };
+  for(const el of scripts){const script=document.createElement('script');script.textContent=el.textContent;document.body.appendChild(script)}
+ }
+ async function open(token){
+  by('box').hidden=true;wait.hidden=false;form.hidden=true;issue.textContent='';
+  try{
+   const html=await request('workspace20',{},token);
+   await window.officeSession29.save(token);mount(html)
+  }catch(e){if(e.message==='Sign in with an access key.')await window.officeSession29.clear();show(e.message)}
+ }
+ async function begin(port){
+  let id=0,last='',local='',pending=new Map();
+  function send(action,token){
+   if(!port)return Promise.resolve(null);
+   return new Promise(resolve=>{
+    const i=++id;pending.set(i,resolve);
+    setTimeout(()=>{pending.delete(i);resolve(null)},1500);
+    port.postMessage({action,token,id:i})
+   })
+  }
+  if(port)port.onmessage=({data})=>{pending.get(data.id)?.(data.token);pending.delete(data.id)};
+  try{local=localStorage.getItem(slot)}catch{}
+  const backup=await send('read');
+  last=[backup,local].find(v=>/^[a-f0-9]{64}$/.test(v))||'';
+  window.officeSession29={token:last,async save(token){
+   this.token=token;
+   try{localStorage.setItem(slot,token)}catch{}
+   await send('save',token)
+  },async clear(){
+   const token=this.token;this.token='';
+   try{if(localStorage.getItem(slot)===token)localStorage.removeItem(slot)}catch{}
+   await send('clear',token)
+  }};
+  reportMode(restoreGate);
+  if(framed)window.top.postMessage('office-ready-20',origin);
+  form.onsubmit=async e=>{
+   e.preventDefault();const button=by('proceed');if(button.disabled)return;
+   button.disabled=true;issue.textContent='';button.textContent='Activating…';
+   const token=Array.from(crypto.getRandomValues(new Uint8Array(32)),v=>v.toString(16).padStart(2,'0')).join('');
+   try{
+    
+    await request('activate',{ua:navigator.userAgent,key:by('access').value.trim()},token);
+    by('access').value='';await window.officeSession29.save(token);
+    if(resume){by('box').hidden=true;form.hidden=true;wait.hidden=false;await resume(token)}else await open(token)
+   }catch(e){show(e.message)}finally{button.textContent='Activate browser';button.disabled=false}
+  };
+  if(last)open(last);else show()
+ }
+ if(!framed){begin();return}
+ function check(event){
+  if(event.source!==window.top||event.origin!==origin||event.data!=='office-site-20')return;
+  window.removeEventListener('message',check);begin(event.ports[0])
+ }
+ window.addEventListener('message',check);window.top.postMessage('office-handshake-20',origin)
+})();
+</script></body></html>

@@ -1,0 +1,11 @@
+dist/
+.clasp*
+.env*
+node_modules/
+*.pem
+*.key
+*.xlsx
+*.pdf
+*.ttf
+*.zip
+.DS_Store

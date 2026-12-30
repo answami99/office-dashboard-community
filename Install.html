@@ -1,0 +1,61 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'">
+<title>Office Dashboard · Installation</title>
+<style>
+*{box-sizing:border-box}body{background:#fbf8ed;color:#29231d;font:16px/1.55 system-ui;margin:auto;max-width:820px;padding:6vh 20px}
+h1{font-size:clamp(32px,6vw,56px);letter-spacing:-.06em;line-height:1.06;margin:12px 0 22px}h2{font-size:21px;margin:0}b{color:#694699}
+section{border:1px solid #ddd6c4;border-radius:21px;background:#fffdf6;padding:24px;margin-top:16px;box-shadow:0 3px #e8e1ce}
+button,input{font:inherit;max-width:100%;border-radius:12px;padding:10px;border:1px solid #cbc0aa}
+button{background:#ffbd29;color:#221a16;cursor:pointer;font-weight:600;margin:5px 6px 6px 0}
+input[type=url],textarea{width:100%}textarea{margin-top:16px;height:8em}#status{color:#694699}small{display:block}
+</style>
+<b>Office Dashboard · Community</b>
+<h1>Set up your workspace</h1>
+<p>This offline helper assembles your Apps Script files. It makes no network requests. Never enter an access key or bot token here.</p>
+<section><h2>01 &nbsp; Select the extracted project folder</h2>
+<p>Choose the folder containing modules.json and src. Your browser may say “Upload” when granting local access.</p>
+<input id="folder" aria-label="Extracted repository folder" type="file" webkitdirectory multiple>
+<p id="status" role="status"></p></section>
+<section hidden id="bundle"><h2>02 &nbsp; Copy three files into Apps Script</h2>
+<p>Create a new private Google Sheet called My-Office. Open Extensions → Apps Script. Replace Code.gs, then add two HTML files named Index and Entry. Paste each file into its matching editor and save.</p>
+<div id="files"></div><textarea hidden readonly id="manual" aria-label="Manual copy"></textarea>
+<p>Reload the spreadsheet. Use Office Dashboard → Set up new office, then Generate host key. Keep the key private.</p>
+<h2>03 &nbsp; Deploy and connect</h2>
+<p>In Apps Script, choose Deploy → New deployment → Web app. Execute as yourself and start with access restricted to yourself. Open the /exec URL and enter your host key. Go to Host Controls → Manage connections. Read README.md before giving staff access.</p>
+<details><summary>Optional · Prepare a GitHub Pages launcher</summary>
+<p>Use a dedicated, trusted Pages origin. Set its origin in Host Controls first. The generated launcher exposes the deployment URL to visitors. For a private URL, skip this step.</p>
+<input type="url" id="url" placeholder="Your Apps Script /exec URL" aria-label="Apps Script web app URL">
+<p>Download both files to a separate website repository. Keep this source repository unconfigured.</p><div id="pages"></div></details></section>
+<script>
+const el=id=>document.getElementById(id);
+function save(name,body){
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([body],{type:'text/plain;charset=utf-8'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)
+}
+function button(container,title,action){
+ const b=document.createElement('button');b.textContent=title;b.onclick=()=>action(b);el(container).append(b)
+}
+el('folder').onchange=async e=>{
+ el('bundle').hidden=true;el('manual').hidden=true;el('files').replaceChildren();el('pages').replaceChildren();
+ try{
+  const files=new Map(Array.from(e.target.files,f=>[f.webkitRelativePath.split('/').slice(1).join('/'),f]));
+  const manifest=JSON.parse(await files.get('modules.json').text());
+  for(const name of ['Code.gs','Index.html','Entry.html']){
+   const body=(await Promise.all(manifest[name].map(f=>files.get('src/'+f).text()))).join('\n');
+   button('files','Copy '+name,async b=>{
+    try{await navigator.clipboard.writeText(body);b.textContent='Copied '+name}
+    catch{el('manual').hidden=false;el('manual').value=body;el('manual').select();b.textContent='Press Ctrl/Cmd + C'}
+   })
+  }
+  for(const name of ['index.html','site.js']){
+   const template=await files.get('web/'+name).text();
+   button('pages','Download '+name,()=>{
+    const value=el('url').value.trim();
+    if(!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(value))return alert('Paste a Google Apps Script /exec URL.');
+    save(name,template.replace('YOUR_APPS_SCRIPT_EXEC_URL',value))
+   })
+  }
+  el('status').textContent='Ready · 3 files assembled locally';el('bundle').hidden=false
+ }catch{el('status').textContent='Select the project root, including modules.json, src and web.'}
+};
+</script></html>
