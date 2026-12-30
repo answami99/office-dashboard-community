@@ -9,26 +9,74 @@ section{border:1px solid #ddd6c4;border-radius:21px;background:#fffdf6;padding:2
 button,input{font:inherit;max-width:100%;border-radius:12px;padding:10px;border:1px solid #cbc0aa}
 button{background:#ffbd29;color:#221a16;cursor:pointer;font-weight:600;margin:5px 6px 6px 0}
 input[type=url],textarea{width:100%}textarea{margin-top:16px;height:8em}#status{color:#694699}small{display:block}
+a{color:#694699;font-weight:600}ol{padding-left:1.35em}li{padding:12px 0;border-bottom:1px solid #e8e1ce}li::marker{color:#694699;font-weight:bold}li label{display:flex;align-items:center;gap:9px;margin-top:9px;font-weight:600}input[type=checkbox]{width:19px;height:19px;accent-color:#694699;flex-shrink:0}summary{cursor:pointer;color:#694699;font-weight:600}details{margin-top:12px}select{display:block;width:100%;font:inherit;padding:10px;border:1px solid #cbc0aa;border-radius:12px;background:white;margin:8px 0}.advice{padding:6px 18px;background:#f0e9fb;border-radius:15px}.progress{display:flex;align-items:center;gap:18px}.progress progress{flex:1;min-width:0;accent-color:#694699}#count{font-weight:600}body{overflow-wrap:anywhere}
 </style>
 <b>Office Dashboard · Community</b>
 <h1>Set up your workspace</h1>
-<p>This offline helper assembles your Apps Script files. It makes no network requests. Never enter an access key or bot token here.</p>
+<p>This offline helper assembles your Apps Script files. It processes files locally. Google links open only when selected. Never enter an access key or bot token here.</p>
 <section><h2>01 &nbsp; Select the extracted project folder</h2>
 <p>Choose the folder containing modules.json and src. Your browser may say “Upload” when granting local access.</p>
 <input id="folder" aria-label="Extracted repository folder" type="file" webkitdirectory multiple>
 <p id="status" role="status"></p></section>
-<section hidden id="bundle"><h2>02 &nbsp; Copy three files into Apps Script</h2>
+<section><h2>02 &nbsp; Copy three files into Apps Script</h2>
 <p>Create a new private Google Sheet called My-Office. Open Extensions → Apps Script. Replace Code.gs, then add two HTML files named Index and Entry. Paste each file into its matching editor and save.</p>
-<div id="files"></div><textarea hidden readonly id="manual" aria-label="Manual copy"></textarea>
-<p>Reload the spreadsheet. Use Office Dashboard → Set up new office, then Generate host key. Keep the key private.</p>
-<h2>03 &nbsp; Deploy and connect</h2>
-<p>In Apps Script, choose Deploy → New deployment → Web app. Execute as yourself and start with access restricted to yourself. Open the /exec URL and enter your host key. Go to Host Controls → Manage connections. Read README.md before giving staff access.</p>
+<div id="bundle" hidden><div id="files"></div><textarea hidden readonly id="manual" aria-label="Manual copy"></textarea></div>
+</section>
+<section id="cloud"><h2>03 &nbsp; Set up Google Cloud</h2>
+<p>Use the same office owner account in Cloud Console and Apps Script. Complete this checklist before the first authorization. Links open Google in a new tab.</p>
+<div class="progress"><progress id="meter" max="5" value="0" aria-label="Cloud setup steps complete"></progress><span id="count" role="status">0 of 5</span></div>
+<ol>
+<li><a href="https://console.cloud.google.com/projectcreate" target="_blank" rel="noopener noreferrer">Create a Cloud project ↗</a> for this office. Select it in the project picker. In IAM &amp; Admin → Settings, copy the numeric <strong>Project number</strong>.<label><input type="checkbox"> Project selected and number copied</label></li>
+<li>Open the <a href="https://console.cloud.google.com/apis/library/drive.googleapis.com" target="_blank" rel="noopener noreferrer">Google Drive API ↗</a> in that project and click Enable. This is needed even without OfficeGPT. The script uses the built-in Sheets service.<label><input type="checkbox"> Drive API enabled</label></li>
+<li><a href="https://console.cloud.google.com/auth/overview" target="_blank" rel="noopener noreferrer">Google Auth Platform ↗</a> → Get started. Enter the app name, support email and contact email. Review the policy and finish setup.
+<details><summary>Which audience should I choose?</summary>
+<p><strong>Internal</strong> works for eligible Workspace organizations when all Google authorizers belong to the organization.</p>
+<p><strong>External</strong> is typical for Gmail. During Testing, use Audience → Test users → Add users to add the deploying owner. Key-only employees do not need to be test users. Test authorization can expire after seven days. Before regular use, review production status and any Google verification requirements.</p>
+</details><label><input type="checkbox"> Consent and audience configured</label></li>
+<li>Return to Apps Script → Project Settings → Google Cloud Platform (GCP) Project → Change project. Paste the <strong>number</strong> and select Set project. Confirm the number shown. Switching an existing script requires reauthorization and prevents switching back to the original default project.<label><input type="checkbox"> Script linked to the correct project</label></li>
+<li>Compare Apps Script → Overview → Project OAuth Scopes with Google Auth Platform → Data Access. Add the required scopes for your configuration. Check Drive, spreadsheets, owner identity, external requests and triggers. Read the verification guidance in README.md if Google flags the app.<label><input type="checkbox"> Permissions reviewed</label></li>
+</ol>
+<small>This checklist is for your reference. It does not inspect your Google account or save project details.</small></section>
+<section><h2>04 &nbsp; Authorize the owner</h2>
+<p>Reload My-Office. Use Office Dashboard → Set up new office. Review and authorize the requested permissions as the owner. Run setup again if prompted. Enter the office name, then use Generate host key. Keep the key and workbook private.</p>
+<p>Choose Deploy → New deployment → Web app. Set Execute as to <strong>Me</strong> and access to <strong>Only myself</strong>. Open the owner /exec URL and enter your host key. Configure Host Controls → Manage connections before adding records or staff.</p></section>
+<section><h2>05 &nbsp; Set up employee access</h2>
+<p>The deployment controls Google sign-in. Linking Cloud alone does not remove it. Keep the owner deployment private and create a second web app for staff.</p>
+<label for="audience"><strong>How should employees sign in?</strong></label>
+<select id="audience">
+<option value="key">Dashboard key only</option>
+<option value="domain">Workspace organization and key</option>
+<option value="google">Google account and key</option>
+</select>
+<div class="advice" aria-live="polite">
+<p>Execute as → <strong>Me</strong></p>
+<p>Who has access → <strong id="scope">Anyone (including signed-out visitors)</strong></p>
+<p id="explain">This exposes the activation page to the internet and uses owner quotas. Use only with office approval. If unavailable, choose an approved Google sign-in option.</p>
+</div>
+<p>Open the staff <strong>/exec</strong> URL in a private browser window signed out of Google. Never use /dev for staff. <span id="expected">The dashboard key form should appear directly.</span> Check that an invalid key cannot open records. Test an employee key, confirm Host Controls is absent and remove the test access.</p>
+<details><summary>Still seeing a Google screen?</summary>
+<p>Check the staff URL, access setting and Execute as → Me. GitHub Pages cannot bypass organization policy. The owner must still authorize Google access. For an unverified app warning, check the developer and scopes, then follow <a href="https://developers.google.com/apps-script/guides/client-verification" target="_blank" rel="noopener noreferrer">Google’s verification guidance ↗</a>.</p></details></section>
+<section id="launcher" hidden>
 <details><summary>Optional · Prepare a GitHub Pages launcher</summary>
 <p>Use a dedicated, trusted Pages origin. Set its origin in Host Controls first. The generated launcher exposes the deployment URL to visitors. For a private URL, skip this step.</p>
-<input type="url" id="url" placeholder="Your Apps Script /exec URL" aria-label="Apps Script web app URL">
+<input type="url" id="url" placeholder="Staff Apps Script /exec URL" aria-label="Apps Script web app URL">
 <p>Download both files to a separate website repository. Keep this source repository unconfigured.</p><div id="pages"></div></details></section>
 <script>
 const el=id=>document.getElementById(id);
+el('cloud').onchange=()=>{
+ const done=el('cloud').querySelectorAll('input:checked').length;
+ el('meter').value=done;el('count').textContent=done+' of 5'
+};
+const choices={
+ key:[el('scope').textContent,el('explain').textContent,el('expected').textContent],
+ domain:['Your organization','Only approved accounts in your Workspace organization can access the key form.','Sign in with an organization account, then enter the dashboard key.'],
+ google:['Anyone with a Google account','Visitors must sign in to Google before they see the activation page.','Sign in to Google, then enter the dashboard key.']
+};
+el('audience').onchange=()=>{
+ const values=choices[el('audience').value];
+ ['scope','explain','expected'].forEach((id,i)=>el(id).textContent=values[i])
+};
+el('audience').onchange();el('cloud').onchange();
 function save(name,body){
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([body],{type:'text/plain;charset=utf-8'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)
 }
@@ -36,7 +84,7 @@ function button(container,title,action){
  const b=document.createElement('button');b.textContent=title;b.onclick=()=>action(b);el(container).append(b)
 }
 el('folder').onchange=async e=>{
- el('bundle').hidden=true;el('manual').hidden=true;el('files').replaceChildren();el('pages').replaceChildren();
+ el('launcher').hidden=true;el('bundle').hidden=true;el('manual').hidden=true;el('files').replaceChildren();el('pages').replaceChildren();
  try{
   const files=new Map(Array.from(e.target.files,f=>[f.webkitRelativePath.split('/').slice(1).join('/'),f]));
   const manifest=JSON.parse(await files.get('modules.json').text());
@@ -55,7 +103,7 @@ el('folder').onchange=async e=>{
     save(name,template.replace('YOUR_APPS_SCRIPT_EXEC_URL',value))
    })
   }
-  el('status').textContent='Ready · 3 files assembled locally';el('bundle').hidden=false
+  el('status').textContent='Ready · 3 files assembled locally';el('launcher').hidden=false;el('bundle').hidden=false
  }catch{el('status').textContent='Select the project root, including modules.json, src and web.'}
 };
 </script></html>
