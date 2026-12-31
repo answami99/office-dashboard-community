@@ -13,7 +13,7 @@ function home31(){
  <div class="welcome31"><div><small>${hr<12?'Good morning':hr<17?'Good afternoon':'Good evening'}${name&&!['Office','Host'].includes(name)&&!(state.user.head&&!state.user.named)?', '+esc(name):''}</small><h1>Today at <br>the office</h1><button id="new31">Create order ${icon('arrow')}</button></div>
  ${['My office','Attendance','Dispatch'].map((t,i)=>`<button id="tile31${i}" class="tile31"><span>0${i+1}${icon('arrow')}</span><strong>${t}</strong>${art31(i)}</button>`).join('')}</div>
  <button id="atlas35"><span>${icon('atlas35')}</span><div><strong>Panchayat Atlas</strong><small>Explore the office area</small></div><svg class="terrain35" viewBox="0 0 310 88" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.2">${Array.from({length:10},(_,i)=>`<path style="--i43:${i}" transform="translate(${i*6},${i*5})" d="M0 28C45 -19 83 95 132 36S218 59 248 -12S307 43 315 41"/>`).join('')}</g><path fill="#ffbc19" stroke="#38252b" stroke-width="2" d="M180 68Q146 32 169 19A20 20 0 0 1 199 37Q196 50 180 68Z"/><circle cx="180" cy="34" r="6" fill="#38252b"/></svg><b>Explore map ${icon('arrow')}</b></button>
- <div class="streams31">${['Recent drafts','Open tasks'].map((t,i)=>`<section><header><h2>${t}</h2><button id="all31${i}">View all ${icon('arrow')}</button></header><div id="list31${i}" aria-live="polite"><p>Loading…</p></div></section>`).join('')}<div id="mini46" lang="hi"></div></div></section>`;
+ <div class="streams31">${['Recent drafts','My open tasks'].map((t,i)=>`<section><header><h2>${t}</h2><button id="all31${i}">View all ${icon('arrow')}</button></header><div id="list31${i}" aria-live="polite"><p>Loading…</p></div></section>`).join('')}<div id="mini46" lang="hi"></div></div></section>`;
  month46($('mini46'),true);bindAppearance31();
  if(!state.atlas)$('atlas35').remove();on('atlas35',atlas35);on('new31',()=>create());on('all310',()=>drafts());on('all311',()=>$('todo26').click());
  [4,1,2].forEach((idx,i)=>on('tile31'+i,()=>actions[idx][2]()));
@@ -32,12 +32,12 @@ function home31(){
  async function load(i){
   const dest=$('list31'+i);
   try{
-   const data=await request15(i?'board':'list',{trash:false});
+   const data=await request15(i?'board':'list',i?{home:true}:{trash:false});
    if(dest!==$('list31'+i))return;
    
    sets[i]=i?data.tasks.filter(t=>!t.archived&&t.status!=='Completed').sort((a,b)=>b.updated.localeCompare(a.updated)).map(t=>[t.title,t.status==='Pending'?'clock31':'pen',async()=>{archive26=false;query26=filter26='';await boardHome26();const task=boardData26.tasks.find(x=>x.id===t.id);if(task&&currentView===9)edit26(task)},[t.status,t.list,data.staff.find(e=>e.uid===t.assignee)?.name].filter(Boolean).join(' · ')]):
    data.map(([key,title,dispatch,date,author,at,v,count,who])=>[title||'Untitled draft','file',async()=>{const d=await api('open',{id:key});if(finder===$('find31'))create(d)},[dispatch,who,date].filter(Boolean).join(' · ')]);
-   rows(dest,sets[i].slice(0,4),i?'No open tasks.':'No drafts saved yet.');search()
+   rows(dest,sets[i].slice(0,4),i?'No open tasks assigned to you.':'No drafts saved yet.');search()
   }catch{dest.textContent='';dest.innerHTML=btn('retry31'+i,'Retry loading');on('retry31'+i,()=>load(i))}
  }
  load(0);load(1)
