@@ -65,12 +65,34 @@ function taskNotice32_(t,kind,who='',before=''){
  }
  flush();return messages
 }
-function send27_(p,key,messages){
+// Match only one active permanent employee. Never infer access privileges from names.
+function taskEmployee_(staff,name){
+ const n=normalized29_(name);
+ const matches=n?staff.filter(e=>normalized29_(e.name)===n):[];
+ return matches.length===1?matches[0]:null
+}
+function taskPeople_(p,staff,users){
+ const people=staff.map(e=>({key:'staff-'+e.uid,label:e.name+' · '+e.post,aliases:['staff-'+e.uid]}));
+ function attach(key,name,role){
+  const employee=taskEmployee_(staff,name);
+  if(employee)people.find(t=>t.key==='staff-'+employee.uid).aliases.push(key);
+  else people.push({key,label:role+' · '+name,aliases:[key]})
+ }
+ for(const h of hosts18_(p))if(h.created)attach('host-'+h.id,h.name,'Host');
+ for(const [key,name] of members22_(users))attach(key,name,'Access');
+ return people
+}
+function taskLink_(links,aliases){
+ const candidates=aliases.map(key=>links.find(l=>l.key===key)).filter(Boolean);
+ return candidates.find(l=>l.chat)||candidates[0]
+}
+function send27_(p,key,messages,people=[]){
+ const aliases=people.find(t=>t.aliases.includes(key))?.aliases||[key];
  const token=p.getProperty('TG_TOKEN26');
  if(!token)return 'Connect the Telegram bot in Host Controls.';
- let link=links26_(p).find(l=>l.key===key);
+ let link=taskLink_(links26_(p),aliases);
  if(link?.pin&&!link.chat){
-  try{tgAdmin26_('tgSync',{},p,[],[]);link=links26_(p).find(l=>l.key===key)}catch(e){}
+  try{tgAdmin26_('tgSync',{},p,[],[]);link=taskLink_(links26_(p),aliases)}catch(e){}
  }
  if(!link?.chat)return link?.pin?'Ask the recipient to open their private Telegram link and tap Start.':'No Telegram mapping. Ask the host to connect this account.';
  let sent=0;
@@ -82,17 +104,17 @@ function send27_(p,key,messages){
   return ''
  }catch(e){return (sent?'Only part of the message was sent. ':'')+String(e.message).replace(/^Office: /,'')}
 }
-function assignment27_(p,t){
- return send27_(p,'staff-'+t.assignee,taskNotice32_(t,'assigned'))
+function assignment27_(p,t,people){
+ return send27_(p,'staff-'+t.assignee,taskNotice32_(t,'assigned'),people)
 }
-function deliver27_(book,p,i,t){
- const error=assignment27_(p,t);
+function deliver27_(book,p,i,t,people){
+ const error=assignment27_(p,t,people);
  t.delivery={at:new Date().toISOString(),error};
  taskWrite26_(book,i,t);SpreadsheetApp.flush();
  return error
 }
 function tgAdmin26_(op,a,p,staff,users){
- const targets=[...staff.map(e=>({key:'staff-'+e.uid,label:e.name+' · '+e.post})),...hosts18_(p).filter(h=>h.created).map(h=>({key:'host-'+h.id,label:'Host · '+h.name})),...members22_(users).map(([id,name])=>({key:id,label:'Access · '+name}))];
+ const targets=taskPeople_(p,staff,users);
  let token=p.getProperty('TG_TOKEN26'),links=links26_(p),bot=p.getProperty('TG_NAME26')||'';
  if(op==='tgConnect'){
   const next=clean_(a.token,150);guard_(/^\d+:[\w-]{25,120}$/.test(next),'Enter the bot token from BotFather.');
@@ -105,8 +127,9 @@ function tgAdmin26_(op,a,p,staff,users){
   guard_(token&&targets.some(x=>x.key===a.key),'Connect the bot and choose an employee or creator.');
   const name=clean_(a.name,40).replace(/^@/,'').toLowerCase();
   guard_(!name||/^[a-z0-9_]{4,32}$/.test(name),'Check the Telegram username.');
-  const same=links.find(x=>x.key===a.key&&x.name===name&&x.chat);
-  links=links.filter(x=>x.key!==a.key);
+  const group=targets.find(t=>t.key===a.key).aliases;
+  const same=links.find(x=>group.includes(x.key)&&x.name===name&&x.chat);
+  links=links.filter(x=>!group.includes(x.key));
   if(name){
    const previous=same||links.find(x=>x.name===name&&x.chat);
    links.push({key:a.key,name,chat:previous?.chat||'',pin:Utilities.getUuid().replace(/-/g,'')})
@@ -127,7 +150,7 @@ function tgAdmin26_(op,a,p,staff,users){
   p.setProperty('TG_LINKS26',JSON.stringify(links));
   if(updates.length)p.setProperty('TG_OFFSET26',String(updates.at(-1).update_id+1))
  }
- return {bot,targets:targets.map(t=>{const l=links.find(x=>x.key===t.key);return {...t,name:l?.name||'',connected:!!l?.chat,url:l&&!l.chat?'https://t.me/'+bot+'?start='+l.pin:''}})}
+ return {bot,targets:targets.map(t=>{const l=taskLink_(links,t.aliases);return {key:t.key,label:t.label,name:l?.name||'',connected:!!l?.chat,url:l&&!l.chat?'https://t.me/'+bot+'?start='+l.pin:''}})}
 }
 function board26_(op,a,book,p,user,users,creator){
  private_(book);
@@ -135,7 +158,14 @@ function board26_(op,a,book,p,user,users,creator){
  if(op.startsWith('tg')){guard_(user.head,'Host access required.');return tgAdmin26_(op,a,p,staff,users)}
  const day=day26_(),tasks=taskRead26_(book).map(t=>currentTask26_(t,day));
  const view=warning=>({tasks:tasks.map(t=>({...t,canDelete:!!creator.key&&creator.key===t.creator,canRetry:user.head||creator.key===t.creator})),staff,warning,day:day.date});
- if(op==='board')return view('');
+ if(op==='board'){
+  if(a.home===true){
+   const own=taskEmployee_(staff,user.name);
+   return {staff:own?[own]:[],tasks:own?tasks.filter(t=>t.assignee===own.uid&&!t.archived&&t.status!=='Completed'):[]}
+  }
+  return view('')
+ }
+ const people=taskPeople_(p,staff,users);
  const i=tasks.findIndex(t=>t.id===a.id),old=tasks[i];
  guard_(!a.id||old&&old.rev===a.rev&&a.day===old.day,'This card changed. Refresh the board.');
  if(op==='taskDelete28'){
@@ -149,7 +179,7 @@ function board26_(op,a,book,p,user,users,creator){
   guard_(creator.key===old.creator||user.head,'Only the task creator or a host can send reminders.');
   guard_(a.recipient===old.assignee,'The assignee changed. Refresh the board.');
   guard_(!old.manual32||Date.now()-Date.parse(old.manual32.at)>=30000,'A reminder was just sent. Wait 30 seconds.');
-  const error=send27_(p,'staff-'+old.assignee,taskNotice32_(old,'manual',creator.label));
+  const error=send27_(p,'staff-'+old.assignee,taskNotice32_(old,'manual',creator.label),people);
   if(!error){
    old.manual32={at:new Date().toISOString(),by:creator.label};
    taskWrite26_(book,i,old);SpreadsheetApp.flush()
@@ -160,7 +190,7 @@ function board26_(op,a,book,p,user,users,creator){
   guard_(old&&old.assignee&&!old.archived&&staff.some(x=>x.uid===old.assignee)&&(creator.key===old.creator||user.head),'Only the creator or host can resend an active assignment.');
   guard_(!old.delivery||Date.now()-Date.parse(old.delivery.at)>30000,'Wait 30 seconds before retrying.');
   old.rev++;
-  return view(deliver27_(book,p,i,old))
+  return view(deliver27_(book,p,i,old,people))
  }
  const title=clean_(a.title,180),description=clean_(a.description,6000),due=clean_(a.due,10),label=clean_(a.label,45),url=clean_(a.url,1200);
  guard_(title&&['Regular','Daily'].includes(a.list)&&taskStates26_.includes(a.status)&&(!due||/^\d{4}-\d{2}-\d{2}$/.test(due))&&(!url||/^https:\/\/[^\s]+$/i.test(url)),'Check title, date, status and HTTPS attachment link.');
@@ -180,9 +210,9 @@ function board26_(op,a,book,p,user,users,creator){
  taskWrite26_(book,old?i:tasks.length,t);SpreadsheetApp.flush();
  if(old)tasks[i]=t;else tasks.push(t);
  const warnings=[];
- if(assigned&&!t.archived)warnings.push(deliver27_(book,p,old?i:tasks.length-1,t));
+ if(assigned&&!t.archived)warnings.push(deliver27_(book,p,old?i:tasks.length-1,t,people));
  if(changed){
-  const err=send27_(p,t.creator,taskNotice32_(t,'change',who,old.status));
+  const err=send27_(p,t.creator,taskNotice32_(t,'change',who,old.status),people);
   if(err)warnings.push('Creator alert · '+err)
  }
  return view([...new Set(warnings.filter(Boolean))].join(' '))
@@ -194,12 +224,13 @@ function dailyOfficeTasks_(){
  const lock=LockService.getScriptLock();if(!lock.tryLock(3000))return;
  try{
   const control=SpreadsheetApp.openById(JSON.parse(p.getProperty('MAPPING')).id);private_(control);const b=recordsBook_(control,p);
-  const active=new Set(atRead_(b).staff.filter(x=>!x.archived).map(x=>x.uid));
+  const staff=atRead_(b).staff.filter(x=>!x.archived),active=new Set(staff.map(x=>x.uid));
+  const people=taskPeople_(p,staff,rows_(control.getSheetByName('Access'),6));
   let retry=false;
   for(const [i,raw] of taskRead26_(b).entries()){
    const t=currentTask26_(raw,d);
    if(t.archived||t.list!=='Daily'||t.reminded===d.date||!active.has(t.assignee)||t.status==='Completed')continue;
-   if(send27_(p,'staff-'+t.assignee,taskNotice32_(t,'daily'))){retry=true;continue}
+   if(send27_(p,'staff-'+t.assignee,taskNotice32_(t,'daily'),people)){retry=true;continue}
    t.reminded=d.date;taskWrite26_(b,i,t);SpreadsheetApp.flush()
   }
   if(!retry)p.setProperty('TG_DONE26',d.date)
