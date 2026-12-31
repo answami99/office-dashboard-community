@@ -74,3 +74,20 @@ assert.equal(clock(Date.parse('2026-12-31T11:59:59Z')).day,'2026-12-31');
 assert.equal(clock(Date.parse('2026-12-31T12:00:00Z')).day,'2027-01-01');
 assert.equal(clock(Date.parse('2026-12-31T18:30:00Z')).today,'2027-01-01');
 console.log('PASS  VC rollover in IST');
+const people=[{uid:'one',name:'Office Owner',post:'Lead'},{uid:'two',name:'Employee',post:'Staff'}];
+x.atRead_=()=>({staff:people});
+x.day26_=()=>({date:'2026-12-31'});
+x.taskRead26_=()=>['one','two','', 'one'].map((assignee,i)=>({id:String(i),assignee,status:i===3?'Completed':'Pending',list:'Regular'}));
+assert.equal(x.api('board',{home:true},dev).value.tasks.map(t=>t.id).join(','),'0');
+assert.equal(x.api('board',{home:true,name:'Office Owner'},e).value.tasks.map(t=>t.id).join(','),'1');
+assert.equal(x.api('board',{},e).value.tasks.length,4);
+const groups=x.taskPeople_(props,people,sheets.Access.rows.slice(1));
+assert.equal(groups.length,2);
+for(const group of groups){
+ assert.equal(group.aliases.length,2);
+ for(const key of group.aliases)assert.equal(x.taskLink_([{key,chat:'linked'}],group.aliases).chat,'linked')
+}
+assert.equal(x.taskEmployee_(people,' OFFICE   owner ').uid,'one');
+assert.equal(x.taskEmployee_([...people,people[0]],'Office Owner'),null);
+assert.equal(x.taskEmployee_(people,'Unknown'),null);
+console.log('PASS  Personal home, shared board, host and employee Telegram aliases, ambiguous names');
