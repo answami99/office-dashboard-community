@@ -12,7 +12,7 @@ async function suggest17(d,prefix){
 function sweepGrid17(a,p){
  const info=a.printDetails||{},item=(label,value,latin=false)=>`<div><span class="${latin?'':'kd14'}">${label}</span><strong>${esc(value||'________________')}</strong></div>`;
  return `<section class="sweepInfo17">
- <div class="firm17"><span class="kd14">QeZ dk uke ,oa irk</span><strong><span class="kd14">${esc(p.agency||'________')}</span> ${esc(info.agencyAddress||'________________')}</strong></div>
+ <div class="firm17"><span class="kd14">QeZ dk uke ,oa irk</span><strong><span class="kd14">${esc(p.agency||'________')}</span> <span class="${info.agencyAddressKruti?'kd14':''}">${esc(info.agencyAddress||'________________')}</span></strong></div>
  ${item('cSad dk uke',info.bank)}${item('IFSC Code',info.ifsc,true)}
  ${item('cSad dk irk',info.branch)}${item('[kkrk la[;k',info.account)}
  ${item('eks-ua-',info.mobile)}
