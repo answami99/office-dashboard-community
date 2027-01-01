@@ -252,12 +252,14 @@ function contractProfile_(role,v){
 // Only the explicit head-only editor request returns the private fields.
 function sweepDetails16_(source){
  const details={};
- for(const [key,max] of Object.entries({bank:100,branch:220,account:40,ifsc:11,mobile:24,agencyAddress:220})){
+ for(const [key,max] of Object.entries({bank:100,branch:220,mobile:24,agencyAddress:220})){
   details[key]=clean_(source?.[key]??'',max)
  }
- details.ifsc=details.ifsc.toUpperCase();
- guard_(!details.ifsc||/^[A-Z]{4}0[A-Z0-9]{6}$/.test(details.ifsc),'Enter an 11-character IFSC or leave it blank.');
- guard_(!details.account||/^[0-9A-Za-z-]+$/.test(details.account),'Check the account number and remove spaces.');
+ for(const key of ['account','ifsc']){
+  const value=source?.[key]??'';
+  guard_(typeof value==='string','Enter account and IFSC details as text.');
+  details[key]=value.trim()
+ }
  guard_(!details.mobile||/^\+?[\d ()-]+$/.test(details.mobile),'Check the mobile number.');
  return details
 }
