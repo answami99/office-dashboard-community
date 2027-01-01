@@ -142,7 +142,8 @@ function privateFields16(details){
  const input=(k,title,max,attrs='')=>`<label for="cp-${k}" class="label">${title}</label><input id="cp-${k}" type="text" autocomplete="off" spellcheck="false" ${max==null?'':`maxlength="${max}"`} value="${esc(details[k]||'')}" ${attrs}>`;
  return `<fieldset id="private16"><legend>Private employee details</legend>
  <small>Private office details. Visible only to activated dashboard users.</small>
- ${input('agencyAddress','Agency address',220)}
+ ${input('agencyAddress','Agency address (Kruti Dev)',220,details.agencyAddressKruti||!details.agencyAddress?'class="kdNote14"':'')}
+ ${details.agencyAddress&&!details.agencyAddressKruti?'<small>Replace the existing address to enter it in Kruti Dev.</small>':''}
  ${input('mobile','Mobile number',24,'inputmode="tel"')}
  ${input('bank','Bank name',100)}
  ${input('branch','Bank branch address',220)}
