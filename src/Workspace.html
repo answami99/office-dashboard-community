@@ -139,7 +139,7 @@ function wireTeam16(){
 }
 function privateFields16(details){
  if(!details)return '';
- const input=(k,title,max,attrs='')=>`<label for="cp-${k}" class="label">${title}</label><input id="cp-${k}" type="text" autocomplete="off" spellcheck="false" maxlength="${max}" value="${esc(details[k]||'')}" ${attrs}>`;
+ const input=(k,title,max,attrs='')=>`<label for="cp-${k}" class="label">${title}</label><input id="cp-${k}" type="text" autocomplete="off" spellcheck="false" ${max==null?'':`maxlength="${max}"`} value="${esc(details[k]||'')}" ${attrs}>`;
  return `<fieldset id="private16"><legend>Private employee details</legend>
  <small>Private office details. Visible only to activated dashboard users.</small>
  ${input('agencyAddress','Agency address',220)}
@@ -147,8 +147,8 @@ function privateFields16(details){
  ${input('bank','Bank name',100)}
  ${input('branch','Bank branch address',220)}
  <div class="atLine"><label for="cp-account" class="label">Account number</label><button type="button" id="show16" class="plain" aria-pressed="false">Show</button></div>
- <input id="cp-account" type="password" autocomplete="new-password" spellcheck="false" maxlength="40" value="${esc(details.account||'')}">
- ${input('ifsc','IFSC code',11,'autocapitalize="characters"')}
+ <input id="cp-account" type="password" autocomplete="new-password" spellcheck="false" value="${esc(details.account||'')}">
+ ${input('ifsc','IFSC code',null,'autocapitalize="off"')}
  </fieldset>`
 }
 async function manageContract16(k,list){
