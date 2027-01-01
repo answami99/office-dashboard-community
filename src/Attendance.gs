@@ -261,6 +261,7 @@ function sweepDetails16_(source){
   details[key]=value.trim()
  }
  guard_(!details.mobile||/^\+?[\d ()-]+$/.test(details.mobile),'Check the mobile number.');
+ details.agencyAddressKruti=source?.agencyAddressKruti===true;
  return details
 }
 function contractProfiles_(book,change,privateView=false){
