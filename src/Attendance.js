@@ -332,7 +332,11 @@ function contractEdit15(k,v,complete,details=null){
  const field=(key,title,hi=false,def='',max=100)=>`<label class="label" for="cp-${key}">${title}</label><input id="cp-${key}" value="${esc(v?.[key]??def)}" maxlength="${max}" autocomplete="off" ${hi?'class="kdNote14" spellcheck="false"':''}>`;
  modal(roles15[k],`<div id="contractForm15"><p>Save once to reuse this profile each month.</p>${field('name','Name in English')}${field('hiName','Name in Kruti Dev'+(sweep?'':' (optional)'),true,'',140)}${sweep?field('agency','Agency in Kruti Dev (optional)',true,'',180):field('block','Panchayat Samiti',false,state.block,80)+field('district','District',false,state.district,80)}${privateFields16(details)}<div class="atFoot">${btn('store15','Save profile','save','primary')}</div></div>`);
  if(details){
-  const account=$('cp-account');
+  const account=$('cp-account'),address=$('cp-agencyAddress');
+  address.addEventListener('input',()=>{
+   const value=address.value.trim();
+   address.classList.toggle('kdNote14',details.agencyAddressKruti===true||!value||value!==details.agencyAddress)
+  });
   on('show16',()=>{const show=account.type==='password';account.type=show?'text':'password';$('show16').textContent=show?'Hide':'Show';$('show16').setAttribute('aria-pressed',String(show))});
   const section=$('private16');
   $('dialog').addEventListener('close',()=>section.remove(),{once:true})
@@ -345,6 +349,7 @@ function contractEdit15(k,v,complete,details=null){
    (el.closest('#private16')?extra:profile)[el.id.slice(3)]=val
   }
   if(!profile.name||sweep&&!profile.hiName||!sweep&&(!profile.block||!profile.district))throw Error('Complete the required profile fields.');
+  if(details)extra.agencyAddressKruti=$('cp-agencyAddress').classList.contains('kdNote14');
   const dlg=$('dialog'),form=$('contractForm15');
   form.inert=true;$('close').disabled=true;dlg.oncancel=e=>e.preventDefault();
   try{
