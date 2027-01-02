@@ -41,6 +41,86 @@ function codec37(){
  }
  return {encode,decode}
 }
+// Unicode dictation uses the Pages launcher so microphone permission belongs
+// to the visible site, even when Apps Script nests the editor inside frames.
+function hindiDictation(u,k,convert){
+ if(!/^https:\/\//.test(portal43) || window===window.top)return;
+ const mic=document.createElement('button'), note=document.createElement('small');
+ mic.type='button'; mic.id='hindiMic'; mic.lang='hi';
+ mic.style.cssText='display:inline-flex;align-items:center;gap:6px;min-height:40px';
+ mic.innerHTML='<svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M9 22h6"/></svg><span></span>';
+ const caption=mic.lastElementChild;
+ note.lang='hi';note.setAttribute('role','status');
+ note.style.cssText='padding:8px 14px;line-height:1.55;background:var(--lav);color:var(--violet)';
+ const header=u.closest('article').querySelector('header');
+ header.append(mic);header.after(note);note.hidden=true;note.style.display="none";
+ const controls=[...$('symbols37').querySelectorAll('button'),$('copyuni37'),$('copykd37')];
+ let port,timer,base,start,end,listening=false;
+ function label(text,pressed){
+  caption.textContent=text;mic.setAttribute('aria-pressed',String(pressed));
+ }
+ function show(text){note.textContent=text;note.hidden=!text;note.style.display=text?"block":"none"}
+ function lock(value){u.readOnly=k.readOnly=value;for(const el of controls)el.disabled=value}
+ function reset(message){
+  clearTimeout(timer);port?.close();port=null;listening=false;lock(false);
+  mic.disabled=false;label('हिन्दी बोलें',false);show(message)
+ }
+ function cancel(){
+  if(!port)return;
+  port.postMessage('cancel');reset('')
+ }
+ function display(text){
+  const left=base.slice(0,start),right=base.slice(end);
+  const gap=left&&!/\s$/.test(left)&&!/[(“‘]$/.test(left)?' ':'';
+  const after=right&&!/^[\s।,;:?!.)”’]/.test(right)?' ':'';
+  const prefix=left+gap+text;
+  u.value=text?prefix+after+right:base;
+  if(text)u.setSelectionRange(prefix.length,prefix.length);
+  else u.setSelectionRange(start,end);
+  convert(u);
+  if(!right){u.scrollTop=u.scrollHeight;k.scrollTop=k.scrollHeight}
+ }
+ const errors={
+  unsupported:'इस ब्राउज़र में वॉइस टाइपिंग उपलब्ध नहीं है। नया Chrome या Safari आज़माएँ।',
+  denied:'इस साइट को माइक्रोफ़ोन की अनुमति देकर दोबारा प्रयास करें।',
+  micError:'माइक्रोफ़ोन शुरू नहीं हुआ। उसकी सेटिंग जाँचें और फिर प्रयास करें।',
+  loadError:'हिन्दी मॉडल लोड नहीं हुआ। इंटरनेट कनेक्शन जाँचकर फिर प्रयास करें।',
+  error:'आवाज़ को लिखने में समस्या आई। कृपया फिर प्रयास करें।',
+  cancel:'माइक्रोफ़ोन बंद है।'
+ };
+ reset('');
+ mic.onclick=()=>{
+  if(port){
+   if(!listening)return cancel();
+   mic.disabled=true;port.postMessage('stop');return
+  }
+  const channel=new MessageChannel(),current=port=channel.port1;
+  label('रद्द करें',true);show('हिन्दी मॉडल तैयार हो रहा है… पहली बार लगभग 35 MB डाउनलोड होगा।');
+  timer=setTimeout(()=>{cancel();show('डैशबोर्ड की वेबसाइट फिर से खोलें और दोबारा प्रयास करें।')},6000);
+  current.onmessage=({data})=>{
+   if(port!==current||!u.isConnected)return;
+   clearTimeout(timer);
+   if(data.type==='loading')return;
+   if(data.type==='permission')return show('माइक्रोफ़ोन की अनुमति दें…');
+   if(data.type==='listening'){
+    base=u.value;start=u.selectionStart;end=u.selectionEnd;
+    listening=true;lock(true);label('रोकें',true);
+    return show('सुन रहा है… हिन्दी में बोलें। अंतिम पाठ के लिए रोकें दबाएँ।')
+   }
+   if(data.type==='finishing'){mic.disabled=true;return show('पाठ तैयार हो रहा है…')}
+   if(listening&&(data.type==='text'||data.type==='done')){
+    display(data.text);
+    if(data.type==='done')reset(data.text?'':'आवाज़ नहीं मिली। कृपया फिर बोलें।');
+    return
+   }
+   reset(errors[data.type]||errors.error)
+  };
+  window.top.postMessage('office-hindi-mic',portal43,[channel.port2])
+ };
+ $('clear37').addEventListener('click',cancel,true);
+ const observer=new MutationObserver(()=>{if(!u.isConnected){cancel();observer.disconnect()}});
+ observer.observe($('main'),{childList:true});
+}
 function converter37(){
  dirty=false;nav(12);enable13();
  const {encode,decode}=codec37();
@@ -55,6 +135,7 @@ function converter37(){
  <p id="font37"></p></section>`;
  const u=$('uni37'),k=$('kd37'),v=$('previewkd37'),status=$('status37');
  let parts=[],previous='',raw=false,active=u;
+ hindiDictation(u,k,field=>{active=field;convert(field)});
  function html(){return parts.map(({s,plain})=>'<span style="font-family:'+(plain?'Arial, sans-serif':'Kruti Dev 010')+'">'+esc(s)+'</span>').join('')}
  function update(){
   previous=k.value;
