@@ -77,6 +77,12 @@ Use the Apps Script link directly unless you need another front end. Each office
 2. In Install.html expand the optional launcher section. Enter the tested staff /exec URL. Save index.html and site.js in a **separate** publishing repository. Publish those two files via Pages. The URL becomes public. Never include personal keys, workbook IDs, tokens or credentials in those files.
 3. Check a fresh browser and a returning session. To disable embedding, clear the origin and remove the published launcher. This does not revoke sessions. Revoke those separately in Host Controls.
 
+### Hindi voice typing
+
+Open Tools → Unicode ⇄ Kruti Dev through your HTTPS Pages launcher. In the Unicode pane, choose **हिन्दी बोलें**, allow microphone access, and wait for **सुन रहा है** before speaking. Choose **रोकें** to finish and review the text. Each session ends after five minutes or when you leave the tool. Both sides still accept typed text without using the microphone.
+
+Update both launcher files and redeploy the Apps Script project together. Direct Apps Script links do not enable the microphone. A recent browser with WebAssembly, AudioWorklet and gzip DecompressionStream support is required. The first use downloads about 35 MB from raw.githubusercontent.com. The browser caches the [TinyASR](https://github.com/dkaraush/tinyasr) runtime, Hindi model and speech detector when storage permits. Recognition uses only `hi-Deva`. Audio stays on the device. No speech API key is needed.
+
 ## Development
 
 Use Node.js 20 or newer. No npm installation is required.
